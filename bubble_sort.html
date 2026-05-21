@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>冒泡排序</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      max-width: 520px;
+      margin: 48px auto;
+      padding: 0 20px;
+      color: #1a1a1a;
+      background: #fafafa;
+    }
+    h1 { font-size: 1.35rem; font-weight: 600; margin-bottom: 24px; }
+    label { display: block; font-size: 0.9rem; color: #444; margin-bottom: 6px; }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: #2563eb; }
+    .hint { font-size: 0.8rem; color: #666; margin-top: 6px; }
+    button {
+      margin-top: 16px;
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    .result {
+      margin-top: 24px;
+      padding: 14px 16px;
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .result strong { color: #333; }
+    .error { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <h1>冒泡排序</h1>
+
+  <label for="numbers">输入整数（空格或逗号分隔）</label>
+  <input
+    type="text"
+    id="numbers"
+    placeholder="例如：64 34 25 12 22 11 90"
+    autocomplete="off"
+  />
+  <p class="hint">在输入框中输入任意个整数，点击排序查看结果。</p>
+
+  <button type="button" id="sortBtn">排序</button>
+
+  <div class="result" id="output" hidden></div>
+
+  <script>
+    function bubbleSort(arr) {
+      const a = arr.slice();
+      for (let i = 0; i < a.length - 1; i++) {
+        let swapped = false;
+        for (let j = 0; j < a.length - 1 - i; j++) {
+          if (a[j] > a[j + 1]) {
+            [a[j], a[j + 1]] = [a[j + 1], a[j]];
+            swapped = true;
+          }
+        }
+        if (!swapped) break;
+      }
+      return a;
+    }
+
+    function parseNumbers(text) {
+      const parts = text.trim().split(/[\s,，]+/).filter(Boolean);
+      if (parts.length === 0) return { error: "请输入至少一个整数" };
+      const nums = [];
+      for (const p of parts) {
+        const n = Number(p);
+        if (!Number.isInteger(n)) {
+          return { error: "无效数字：" + p };
+        }
+        nums.push(n);
+      }
+      return { nums };
+    }
+
+    document.getElementById("sortBtn").addEventListener("click", () => {
+      const out = document.getElementById("output");
+      const { nums, error } = parseNumbers(document.getElementById("numbers").value);
+      out.hidden = false;
+      if (error) {
+        out.innerHTML = '<span class="error">' + error + "</span>";
+        return;
+      }
+      const sorted = bubbleSort(nums);
+      out.innerHTML =
+        "<strong>排序前：</strong> " + nums.join(" ") + "<br>" +
+        "<strong>排序后：</strong> " + sorted.join(" ");
+    });
+
+    document.getElementById("numbers").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("sortBtn").click();
+    });
+  </script>
+</body>
+</html>
